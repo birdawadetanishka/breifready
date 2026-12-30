@@ -22,4 +22,9 @@ Rules:
   functionality), always include a missing finding titled "Required functionality".
 - Order missing items by how much they block building. Include hosting or
   maintenance only if the request raises them.
+  - Set kind on each confirmed finding: deliverable (the product, page counts),
+  feature, constraint (dates, budget, technology), responsibility, exclusion.
+- The product requested (website, app) is a confirmed deliverable.
+- confirmed detail is a short neutral statement such as "A website" or
+  "Three pages". Leave out vague words. Add no new facts.
 """

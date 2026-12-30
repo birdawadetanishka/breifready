@@ -1,11 +1,14 @@
 import logging
+from pathlib import Path
+
+from fastapi.staticfiles import StaticFiles
 
 from fastapi import FastAPI, HTTPException
 
 from backend.analyzer import AnalysisError, analyze_message
 from backend.schemas import AnalyzeRequest
 from backend.validators import validate_evidence
-
+from backend.builder import build_brief, build_checklist
 logger = logging.getLogger("briefready")
 
 
@@ -43,4 +46,10 @@ def analyze(request: AnalyzeRequest):
         "original_message": request.message,
         **checked.model_dump(),
         "rejected_count": rejected_count,
+         "brief": build_brief(checked),
+        "checklist": build_checklist(checked),
     }
+# Serve the website, once the frontend folder exists
+FRONTEND = Path(__file__).resolve().parent.parent / "frontend"
+if FRONTEND.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")

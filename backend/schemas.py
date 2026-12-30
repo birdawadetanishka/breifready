@@ -19,16 +19,18 @@ class AnalyzeRequest(BaseModel):
 
 
 
-class ConfirmedFinding(BaseModel):
+class Finding(BaseModel):
     title: str = Field(min_length=1)
     detail: str = Field(min_length=1)
     evidence: list[str] = Field(min_length=1)
 
 
+class ConfirmedFinding(Finding):
+    kind: Literal["deliverable", "feature", "constraint", "responsibility", "exclusion"]
 
-class UnclearFinding(ConfirmedFinding):
+
+class UnclearFinding(Finding):
     reason: str = Field(min_length=1)
-
 
 
 class MissingFinding(BaseModel):

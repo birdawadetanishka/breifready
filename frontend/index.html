@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BriefReady</title>
+  <meta name="description" content="BriefReady turns informal client messages into confirmed requirements, unclear phrases, missing decisions, clarification questions, a brief, and a checklist.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23051F20'/%3E%3Crect x='7' y='8' width='18' height='3' fill='%23DAF1DE'/%3E%3Crect x='7' y='14.5' width='14' height='2.5' fill='%238EB69B'/%3E%3Crect x='7' y='20.5' width='18' height='2.5' fill='%238EB69B'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top-row">
+        <span class="brand-mark">BriefReady</span>
+
+        <div class="header-tools">
+          <div class="search-expand-wrap" title="Filter findings and questions after analysis">
+            <label for="page-search-input" class="visually-hidden">Search findings and questions</label>
+            <input
+              id="page-search-input"
+              type="search"
+              class="search-expand-input"
+              placeholder="Search findings"
+            >
+          </div>
+
+          <div class="menu-anchor">
+            <button
+              type="button"
+              id="actions-menu-btn"
+              class="btn btn-secondary btn-compact"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="actions-menu"
+            >Actions</button>
+            <div id="actions-menu" class="origin-menu" role="menu" hidden>
+              <button type="button" class="origin-menu-item" role="menuitem" data-action="focus-input">Focus message box</button>
+              <button type="button" class="origin-menu-item" role="menuitem" data-action="health">Check backend status</button>
+              <button type="button" class="origin-menu-item" role="menuitem" data-action="copy-questions" disabled>Copy all questions</button>
+              <button type="button" class="origin-menu-item" role="menuitem" data-action="copy-brief" disabled>Copy project brief</button>
+              <button type="button" class="origin-menu-item" role="menuitem" data-action="copy-checklist" disabled>Copy checklist</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="hero-title">BriefReady. Understand the request. Clarify the gaps. Start with confidence.</h1>
+      <p class="hero-copy">Paste an informal client message to see what is confirmed, what is vague, and what is missing before you estimate or write code.</p>
+      <p id="header-status" class="header-status" role="status" aria-live="polite" hidden></p>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="composer" aria-labelledby="composer-heading">
+      <div class="section-row">
+        <div class="composer-title-group">
+          <h2 id="composer-heading" class="section-heading">Client message</h2>
+          <button
+            type="button"
+            id="draft-heart-btn"
+            class="heart-btn"
+            aria-pressed="false"
+            aria-label="Save draft message in browser"
+            title="Save draft in this browser"
+          ></button>
+          <span id="draft-status" class="draft-status" role="status" aria-live="polite"></span>
+        </div>
+        <span id="char-count" class="char-count" aria-live="polite">0 / 5,000 characters</span>
+      </div>
+
+      <label for="message-input" class="visually-hidden">Paste the client message to analyse</label>
+      <textarea
+        id="message-input"
+        class="message-input"
+        rows="7"
+        placeholder="Paste the client email, chat message, or project note exactly as you received it."
+        spellcheck="true"
+        aria-describedby="composer-hint"
+      ></textarea>
+
+      <div class="composer-footer">
+        <p id="composer-hint" class="composer-hint">Exact wording and line breaks are preserved. Press Ctrl+Enter to analyse.</p>
+        <p id="input-error" class="error-banner" role="alert" hidden></p>
+        <div class="composer-actions">
+          <button
+            type="button"
+            id="clear-btn"
+            class="btn btn-secondary btn-hold"
+            aria-label="Hold to clear client message and results"
+          >
+            <span class="btn-hold-fill" aria-hidden="true"></span>
+            <span class="btn-hold-label">Hold to clear</span>
+          </button>
+          <button type="button" id="analyse-btn" class="btn btn-primary btn-magnetic">
+            <span class="btn-label">Analyse request</span>
+            <span class="btn-progress" aria-hidden="true"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-strip" aria-label="How BriefReady sorts a message">
+      <div class="guide-cell tilt-card">
+        <span class="guide-label">Confirmed</span>
+        <p class="guide-copy">Explicitly stated and specific, always paired with a verbatim quote from the message.</p>
+      </div>
+      <div class="guide-cell tilt-card">
+        <span class="guide-label">Unclear</span>
+        <p class="guide-copy">Mentioned in the message, but vague, hedged, or contradictory, paired with the exact wording.</p>
+      </div>
+      <div class="guide-cell tilt-card">
+        <span class="guide-label">Missing</span>
+        <p class="guide-copy">Decisions needed before building that were not provided. Never includes fabricated quotes.</p>
+      </div>
+    </section>
+
+    <section id="loading-section" class="loading-section" aria-live="polite" aria-label="Analysing client message" hidden>
+      <div class="loading-header">
+        <p class="loading-label">Reading message and verifying evidence quotes against the original wording.</p>
+      </div>
+      <div class="review-layout">
+        <div class="skeleton-panel skeleton-document">
+          <div class="skeleton-line skeleton-short"></div>
+          <div class="skeleton-line skeleton-full"></div>
+          <div class="skeleton-line skeleton-wide"></div>
+          <div class="skeleton-line skeleton-full"></div>
+          <div class="skeleton-line skeleton-medium"></div>
+          <div class="skeleton-line skeleton-full"></div>
+          <div class="skeleton-line skeleton-narrow"></div>
+        </div>
+        <div class="skeleton-findings">
+          <div class="skeleton-line skeleton-short"></div>
+          <div class="skeleton-row">
+            <div class="skeleton-line skeleton-medium"></div>
+            <div class="skeleton-line skeleton-full"></div>
+            <div class="skeleton-line skeleton-wide"></div>
+          </div>
+          <div class="skeleton-row">
+            <div class="skeleton-line skeleton-medium"></div>
+            <div class="skeleton-line skeleton-full"></div>
+          </div>
+          <div class="skeleton-line skeleton-short skeleton-gap"></div>
+          <div class="skeleton-row">
+            <div class="skeleton-line skeleton-medium"></div>
+            <div class="skeleton-line skeleton-full"></div>
+            <div class="skeleton-line skeleton-wide"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results-section" class="results-section" aria-label="Analysis results" hidden>
+      <div id="rejected-notice" class="notice-bar" role="status" hidden></div>
+
+      <div class="findings-filter-bar">
+        <div class="filter-toggle-group" role="group" aria-label="Filter finding categories">
+          <button type="button" class="filter-btn is-active" data-category="all">All findings</button>
+          <button type="button" class="filter-btn" data-category="confirmed">Confirmed</button>
+          <button type="button" class="filter-btn" data-category="unclear">Unclear</button>
+          <button type="button" class="filter-btn" data-category="missing">Missing</button>
+        </div>
+        <p id="search-match-note" class="search-match-note" hidden></p>
+      </div>
+
+      <div class="review-layout">
+        <article class="document-column" aria-labelledby="document-heading">
+          <div class="document-panel">
+            <div class="document-header">
+              <div>
+                <h2 id="document-heading" class="panel-heading">Original message</h2>
+                <p class="document-subtitle">Marked up verbatim from your input. Click a finding or highlighted phrase to inspect it.</p>
+              </div>
+              <button type="button" id="clear-highlight-btn" class="text-btn" hidden>Clear highlight</button>
+            </div>
+
+            <div class="legend" aria-label="Highlight key">
+              <span class="legend-item">
+                <span class="legend-swatch legend-confirmed" aria-hidden="true"></span>
+                <span>Confirmed phrase (solid underline)</span>
+              </span>
+              <span class="legend-item">
+                <span class="legend-swatch legend-unclear" aria-hidden="true"></span>
+                <span>Unclear phrase (dashed underline)</span>
+              </span>
+            </div>
+
+            <p id="active-highlight-note" class="active-note" role="status" aria-live="polite" hidden></p>
+
+            <div id="original-message-view" class="document-body" tabindex="0"></div>
+          </div>
+        </article>
+
+        <div class="findings-column" aria-label="Findings">
+          <section id="group-confirmed" class="finding-group" aria-labelledby="confirmed-heading">
+            <div class="group-header">
+              <h2 id="confirmed-heading" class="group-heading">Confirmed</h2>
+              <span id="confirmed-count" class="group-count"></span>
+            </div>
+            <p class="group-hint">Explicitly stated and backed by an exact quote.</p>
+            <div id="confirmed-list" class="finding-list"></div>
+          </section>
+
+          <section id="group-unclear" class="finding-group" aria-labelledby="unclear-heading">
+            <div class="group-header">
+              <h2 id="unclear-heading" class="group-heading">Unclear</h2>
+              <span id="unclear-count" class="group-count"></span>
+            </div>
+            <p class="group-hint">Mentioned in the message, but vague, hedged, or contradictory.</p>
+            <div id="unclear-list" class="finding-list"></div>
+          </section>
+
+          <section id="group-missing" class="finding-group" aria-labelledby="missing-heading">
+            <div class="group-header">
+              <h2 id="missing-heading" class="group-heading">Missing</h2>
+              <span id="missing-count" class="group-count"></span>
+            </div>
+            <p class="group-hint">Decisions not provided in the message that affect building.</p>
+            <div id="missing-list" class="finding-list"></div>
+          </section>
+        </div>
+      </div>
+
+      <section class="workspace-tabs" aria-label="Follow-up outputs">
+        <div class="tabs-bar">
+          <div class="tablist" role="tablist" aria-label="Outputs">
+            <div id="tab-pill" class="tab-pill" aria-hidden="true"></div>
+            <button type="button" class="tab-btn" role="tab" id="tab-questions" aria-selected="true" aria-controls="panel-questions" data-tab="questions">Questions</button>
+            <button type="button" class="tab-btn" role="tab" id="tab-brief" aria-selected="false" aria-controls="panel-brief" tabindex="-1" data-tab="brief">Project brief</button>
+            <button type="button" class="tab-btn" role="tab" id="tab-checklist" aria-selected="false" aria-controls="panel-checklist" tabindex="-1" data-tab="checklist">Checklist</button>
+          </div>
+        </div>
+
+        <div id="panel-questions" class="tab-panel" role="tabpanel" aria-labelledby="tab-questions">
+          <div class="panel-toolbar">
+            <div>
+              <h2 class="panel-heading">Prioritised questions</h2>
+              <p class="panel-copy">Ordered by priority. Heart any question to bookmark it while preparing your reply.</p>
+            </div>
+            <button type="button" id="copy-all-questions-btn" class="btn btn-secondary btn-compact">Copy all questions</button>
+          </div>
+          <div id="questions-list" class="questions-list"></div>
+        </div>
+
+        <div id="panel-brief" class="tab-panel" role="tabpanel" aria-labelledby="tab-brief" hidden>
+          <div class="panel-toolbar">
+            <div>
+              <h2 class="panel-heading">Editable project brief</h2>
+              <p class="panel-copy">Edit directly before sending to your client or saving to your notes.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button type="button" id="reset-brief-btn" class="text-btn" hidden>Reset to generated</button>
+              <button type="button" id="copy-brief-btn" class="btn btn-secondary btn-compact">Copy brief</button>
+            </div>
+          </div>
+          <label for="brief-textarea" class="visually-hidden">Editable project brief</label>
+          <textarea id="brief-textarea" class="brief-textarea" rows="16" spellcheck="true"></textarea>
+        </div>
+
+        <div id="panel-checklist" class="tab-panel" role="tabpanel" aria-labelledby="tab-checklist" hidden>
+          <div class="panel-toolbar">
+            <div>
+              <h2 class="panel-heading">Editable checklist</h2>
+              <p class="panel-copy">Confirmed items and items to be confirmed stay in separate lists.</p>
+            </div>
+            <button type="button" id="copy-checklist-btn" class="btn btn-secondary btn-compact">Copy checklist</button>
+          </div>
+
+          <div class="checklist-sections">
+            <section class="checklist-group" aria-labelledby="cl-confirmed-heading">
+              <div class="group-header">
+                <h3 id="cl-confirmed-heading" class="checklist-heading">Confirmed</h3>
+                <span id="cl-confirmed-count" class="group-count"></span>
+              </div>
+              <div id="checklist-confirmed-list" class="checklist-list"></div>
+              <button type="button" id="add-confirmed-item-btn" class="text-btn add-item-btn">Add confirmed item</button>
+            </section>
+
+            <section class="checklist-group" aria-labelledby="cl-pending-heading">
+              <div class="group-header">
+                <h3 id="cl-pending-heading" class="checklist-heading">To be confirmed</h3>
+                <span id="cl-pending-count" class="group-count"></span>
+              </div>
+              <div id="checklist-pending-list" class="checklist-list"></div>
+              <button type="button" id="add-pending-item-btn" class="text-btn add-item-btn">Add item to confirm</button>
+            </section>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-note">BriefReady preserves the client's original wording and only shows evidence quotes that match it verbatim.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

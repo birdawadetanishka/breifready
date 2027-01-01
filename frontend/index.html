@@ -17,41 +17,11 @@
       <div class="header-top-row">
         <span class="brand-mark">BriefReady</span>
 
-        <div class="header-tools">
-          <div class="search-expand-wrap" title="Filter findings and questions after analysis">
-            <label for="page-search-input" class="visually-hidden">Search findings and questions</label>
-            <input
-              id="page-search-input"
-              type="search"
-              class="search-expand-input"
-              placeholder="Search findings"
-            >
-          </div>
-
-          <div class="menu-anchor">
-            <button
-              type="button"
-              id="actions-menu-btn"
-              class="btn btn-secondary btn-compact"
-              aria-haspopup="menu"
-              aria-expanded="false"
-              aria-controls="actions-menu"
-            >Actions</button>
-            <div id="actions-menu" class="origin-menu" role="menu" hidden>
-              <button type="button" class="origin-menu-item" role="menuitem" data-action="focus-input">Focus message box</button>
-              <button type="button" class="origin-menu-item" role="menuitem" data-action="health">Check backend status</button>
-              <button type="button" class="origin-menu-item" role="menuitem" data-action="copy-questions" disabled>Copy all questions</button>
-              <button type="button" class="origin-menu-item" role="menuitem" data-action="copy-brief" disabled>Copy project brief</button>
-              <button type="button" class="origin-menu-item" role="menuitem" data-action="copy-checklist" disabled>Copy checklist</button>
-            </div>
-          </div>
         </div>
-      </div>
 
       <h1 class="hero-title">BriefReady. Understand the request. Clarify the gaps. Start with confidence.</h1>
       <p class="hero-copy">Paste an informal client message to see what is confirmed, what is vague, and what is missing before you estimate or write code.</p>
-      <p id="header-status" class="header-status" role="status" aria-live="polite" hidden></p>
-    </div>
+      </div>
   </header>
 
   <main class="container main-content">
@@ -59,15 +29,6 @@
       <div class="section-row">
         <div class="composer-title-group">
           <h2 id="composer-heading" class="section-heading">Client message</h2>
-          <button
-            type="button"
-            id="draft-heart-btn"
-            class="heart-btn"
-            aria-pressed="false"
-            aria-label="Save draft message in browser"
-            title="Save draft in this browser"
-          ></button>
-          <span id="draft-status" class="draft-status" role="status" aria-live="polite"></span>
         </div>
         <span id="char-count" class="char-count" aria-live="polite">0 / 5,000 characters</span>
       </div>
@@ -83,19 +44,11 @@
       ></textarea>
 
       <div class="composer-footer">
-        <p id="composer-hint" class="composer-hint">Exact wording and line breaks are preserved. Press Ctrl+Enter to analyse.</p>
+        <p id="composer-hint" class="composer-hint">Exact wording and line breaks are preserved. Press Ctrl+Enter to analyse. Do not paste confidential details.</p>
         <p id="input-error" class="error-banner" role="alert" hidden></p>
         <div class="composer-actions">
-          <button
-            type="button"
-            id="clear-btn"
-            class="btn btn-secondary btn-hold"
-            aria-label="Hold to clear client message and results"
-          >
-            <span class="btn-hold-fill" aria-hidden="true"></span>
-            <span class="btn-hold-label">Hold to clear</span>
-          </button>
-          <button type="button" id="analyse-btn" class="btn btn-primary btn-magnetic">
+            <button type="button" id="clear-btn" class="btn btn-secondary">Clear</button>
+            <button type="button" id="analyse-btn" class="btn btn-primary btn-magnetic">
             <span class="btn-label">Analyse request</span>
             <span class="btn-progress" aria-hidden="true"></span>
           </button>
@@ -238,7 +191,7 @@
           <div class="panel-toolbar">
             <div>
               <h2 class="panel-heading">Prioritised questions</h2>
-              <p class="panel-copy">Ordered by priority. Heart any question to bookmark it while preparing your reply.</p>
+              <p class="panel-copy">Ordered by priority. Edit any question before copying it.</p>
             </div>
             <button type="button" id="copy-all-questions-btn" class="btn btn-secondary btn-compact">Copy all questions</button>
           </div>

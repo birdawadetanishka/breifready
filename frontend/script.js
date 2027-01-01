@@ -177,181 +177,6 @@
     });
   }
 
-  function populateHeartButton(btn, label) {
-    const svgNS = "http://www.w3.org/2000/svg";
-    const pathData =
-      "M12 20.5c-.3 0-.6-.1-.8-.3C7.2 16.8 4 13.7 4 9.7 4 6.9 6.2 4.8 8.9 4.8c1.4 0 2.5.6 3.1 1.6.6-1 1.7-1.6 3.1-1.6 2.7 0 4.9 2.1 4.9 4.9 0 4-3.2 7.1-7.2 10.5-.2.2-.5.3-.8.3z";
-
-    const svg = document.createElementNS(svgNS, "svg");
-    svg.setAttribute("class", "heart-svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("aria-hidden", "true");
-
-    const liquidPath = document.createElementNS(svgNS, "path");
-    liquidPath.setAttribute("class", "heart-liquid");
-    liquidPath.setAttribute("d", pathData);
-
-    const outlinePath = document.createElementNS(svgNS, "path");
-    outlinePath.setAttribute("class", "heart-outline");
-    outlinePath.setAttribute("d", pathData);
-
-    svg.appendChild(liquidPath);
-    svg.appendChild(outlinePath);
-    btn.appendChild(svg);
-
-    for (let i = 1; i <= 4; i++) {
-      const drop = document.createElement("span");
-      drop.className = `heart-drop heart-drop-${i}`;
-      drop.setAttribute("aria-hidden", "true");
-      btn.appendChild(drop);
-    }
-
-    btn.setAttribute("aria-label", label);
-    btn.title = label;
-  }
-
-  function setHeartState(btn, saved, animate = false) {
-    btn.classList.toggle("is-saved", saved);
-    btn.setAttribute("aria-pressed", String(saved));
-    if (saved && animate && !prefersReducedMotion()) {
-      btn.classList.remove("is-popping");
-      btn.getBoundingClientRect();
-      btn.classList.add("is-popping");
-      window.setTimeout(() => btn.classList.remove("is-popping"), 440);
-    }
-  }
-
-  /* =========================================================
-     Origin-Aware Actions Menu & Status
-     ========================================================= */
-
-  let menuOpen = false;
-
-  function setHeaderStatus(message, tone = "") {
-    if (state.statusTimer) clearTimeout(state.statusTimer);
-    els.headerStatus.textContent = message;
-    els.headerStatus.classList.remove("is-ok", "is-error");
-    if (tone) els.headerStatus.classList.add(tone);
-    els.headerStatus.hidden = false;
-    state.statusTimer = window.setTimeout(() => {
-      els.headerStatus.hidden = true;
-      els.headerStatus.textContent = "";
-      state.statusTimer = null;
-    }, 3500);
-  }
-
-  function syncMenuItemStates() {
-    for (const item of els.actionsMenu.querySelectorAll(".origin-menu-item")) {
-      const action = item.dataset.action;
-      if (action === "copy-questions") item.disabled = state.sortedQuestions.length === 0;
-      if (action === "copy-brief") item.disabled = !els.briefTextarea.value.trim();
-      if (action === "copy-checklist") item.disabled = !state.hasResults;
-    }
-  }
-
-  function closeMenu() {
-    if (!menuOpen) return;
-    menuOpen = false;
-    els.actionsMenu.classList.remove("is-open");
-    els.actionsMenuBtn.setAttribute("aria-expanded", "false");
-    window.setTimeout(() => {
-      if (!menuOpen) els.actionsMenu.hidden = true;
-    }, prefersReducedMotion() ? 0 : 180);
-  }
-
-  function toggleMenu() {
-    if (menuOpen) {
-      closeMenu();
-      return;
-    }
-    syncMenuItemStates();
-    menuOpen = true;
-    els.actionsMenu.hidden = false;
-    els.actionsMenuBtn.setAttribute("aria-expanded", "true");
-    els.actionsMenu.getBoundingClientRect();
-    els.actionsMenu.classList.add("is-open");
-  }
-
-  async function checkBackendHealth() {
-    setHeaderStatus("Checking /api/health...");
-    try {
-      const response = await fetch(API_HEALTH, { method: "GET" });
-      const data = await response.json().catch(() => null);
-      if (response.ok && data && data.status === "ok") {
-        setHeaderStatus("Connected to BriefReady backend (/api/health ok).", "is-ok");
-      } else {
-        setHeaderStatus(`Backend responded with status ${response.status}.`, "is-error");
-      }
-    } catch {
-      setHeaderStatus("Cannot reach /api/health. Make sure the FastAPI server is running.", "is-error");
-    }
-  }
-
-  /* =========================================================
-     Draft Saving (Liquid Heart in Composer)
-     ========================================================= */
-
-  function saveDraft(text) {
-    try {
-      localStorage.setItem(DRAFT_KEY, text);
-      return true;
-    } catch {
-      return false;
-    }
-  }
-
-  function clearSavedDraft() {
-    try {
-      localStorage.removeItem(DRAFT_KEY);
-    } catch {
-      // Ignore storage errors.
-    }
-  }
-
-  function loadSavedDraft() {
-    try {
-      const value = localStorage.getItem(DRAFT_KEY);
-      if (value && value.trim()) {
-        els.messageInput.value = value;
-        state.draftSaved = true;
-        setHeartState(els.draftHeartBtn, true, false);
-        els.draftHeartBtn.setAttribute("aria-label", "Remove saved draft");
-        els.draftHeartBtn.title = "Saved draft (click to remove)";
-        els.draftStatus.textContent = "Saved draft restored";
-      }
-    } catch {
-      // Ignore storage errors.
-    }
-  }
-
-  function toggleDraftHeart() {
-    if (!state.draftSaved) {
-      if (!els.messageInput.value.trim()) {
-        els.draftStatus.textContent = "Paste a message first to save it";
-        els.messageInput.focus();
-        return;
-      }
-      if (saveDraft(els.messageInput.value)) {
-        state.draftSaved = true;
-        setHeartState(els.draftHeartBtn, true, true);
-        els.draftHeartBtn.setAttribute("aria-label", "Remove saved draft");
-        els.draftHeartBtn.title = "Saved draft (click to remove)";
-        els.draftStatus.textContent = "Draft saved in browser";
-      }
-    } else {
-      clearSavedDraft();
-      state.draftSaved = false;
-      setHeartState(els.draftHeartBtn, false, false);
-      els.draftHeartBtn.setAttribute("aria-label", "Save draft message in browser");
-      els.draftHeartBtn.title = "Save draft in this browser";
-      els.draftStatus.textContent = "Saved draft removed";
-    }
-  }
-
-  /* =========================================================
-     Composer & Search Expand Helpers
-     ========================================================= */
-
   function updateCharCount() {
     const length = els.messageInput.value.length;
     els.charCount.textContent = `${length.toLocaleString("en-US")} / ${MAX_MESSAGE_LENGTH.toLocaleString("en-US")} characters`;
@@ -445,7 +270,7 @@
     els.copyBriefBtn.disabled = true;
     els.resetBriefBtn.hidden = true;
     updateTabLabels();
-    syncMenuItemStates();
+    
   }
 
   function setLoading(loading) {
@@ -866,30 +691,22 @@
         }
       }
 
-      const text = document.createElement("p");
-      text.className = "question-text";
-      text.textContent = item.question;
+      const text = document.createElement("textarea");
+      text.className = "checklist-input question-text";
+      text.rows = 2;
+      text.value = item.question;
+      text.setAttribute("aria-label", "Edit question");
+      text.addEventListener("input", () => {
+        item.question = text.value;
+        autoSizeTextarea(text);
+      });
+      requestAnimationFrame(() => autoSizeTextarea(text));
 
       body.appendChild(meta);
       body.appendChild(text);
 
       const actionWrap = document.createElement("div");
       actionWrap.className = "question-actions";
-
-      const heartBtn = document.createElement("button");
-      heartBtn.type = "button";
-      heartBtn.className = "heart-btn";
-      populateHeartButton(heartBtn, "Bookmark question");
-      setHeartState(heartBtn, state.starredQuestions.has(idx), false);
-      heartBtn.addEventListener("click", () => {
-        if (state.starredQuestions.has(idx)) {
-          state.starredQuestions.delete(idx);
-          setHeartState(heartBtn, false, false);
-        } else {
-          state.starredQuestions.add(idx);
-          setHeartState(heartBtn, true, true);
-        }
-      });
 
       const copyBtn = document.createElement("button");
       copyBtn.type = "button";
@@ -899,7 +716,7 @@
         copyTextWithFeedback(item.question, copyBtn, "Copy question");
       });
 
-      actionWrap.appendChild(heartBtn);
+      
       actionWrap.appendChild(copyBtn);
 
       row.appendChild(body);
@@ -1197,7 +1014,7 @@
     updateTabLabels();
     selectTab("questions", { immediate: true });
     applyFilters();
-    syncMenuItemStates();
+    
 
     els.resultsSection.scrollIntoView({
       behavior: prefersReducedMotion() ? "auto" : "smooth",
@@ -1218,7 +1035,7 @@
       }
     }
     if (status === 405) {
-      return "This page is running on a static server (such as Live Server) that cannot process POST /api/analyze. Open BriefReady from the FastAPI server URL instead (for example http://127.0.0.1:8011).";
+      return "This page is running on a static server (such as Live Server) that cannot process POST /api/analyze. Open BriefReady from the FastAPI server URL instead (for example http://127.0.0.1:8000).";
     }
     if (status === 422) {
       return "Please paste a valid client message (up to 5,000 characters).";
@@ -1291,98 +1108,14 @@
      Hold to Confirm Clear
      ========================================================= */
 
-  let holdTimer = null;
-
-  function resetHoldClear() {
-    if (holdTimer) {
-      clearTimeout(holdTimer);
-      holdTimer = null;
-    }
-    els.clearBtn.classList.remove("is-holding");
-    if (!els.clearBtn.classList.contains("is-confirmed")) {
-      els.clearBtnLabel.textContent = "Hold to clear";
-    }
-  }
-
-  function startHoldClear(event) {
+  function clearMessage() {
     if (state.isAnalysing) return;
-    if (event.type === "keydown" && event.repeat) return;
-    if (event.type === "keydown" && event.key !== " " && event.key !== "Enter") return;
-    if (!els.messageInput.value && !state.hasResults) {
-      showError("Nothing to clear yet.");
-      window.setTimeout(() => {
-        if (els.inputError.textContent === "Nothing to clear yet.") clearError();
-      }, 1500);
-      return;
-    }
-    if (holdTimer) return;
-
-    els.clearBtn.classList.add("is-holding");
-    els.clearBtnLabel.textContent = "Keep holding...";
-    holdTimer = window.setTimeout(() => {
-      holdTimer = null;
-      els.clearBtn.classList.remove("is-holding");
-      els.clearBtn.classList.add("is-confirmed");
-      els.clearBtnLabel.textContent = "Cleared";
-
-      els.messageInput.value = "";
-      clearError();
-      clearResults();
-      updateCharCount();
-      els.messageInput.focus();
-
-      window.setTimeout(() => {
-        els.clearBtn.classList.remove("is-confirmed");
-        els.clearBtnLabel.textContent = "Hold to clear";
-      }, 650);
-    }, 850);
+    els.messageInput.value = "";
+    clearError();
+    clearResults();
+    updateCharCount();
+    els.messageInput.focus();
   }
-
-  /* =========================================================
-     Event Wiring
-     ========================================================= */
-
-  // Populate draft Liquid Heart and restore saved draft
-  populateHeartButton(els.draftHeartBtn, "Save draft message in browser");
-  loadSavedDraft();
-  els.draftHeartBtn.addEventListener("click", toggleDraftHeart);
-
-  // Search Expand
-  els.searchInput.addEventListener("input", () => {
-    state.searchQuery = els.searchInput.value;
-    const wrap = els.searchInput.closest(".search-expand-wrap");
-    if (wrap) wrap.classList.toggle("has-value", state.searchQuery.trim().length > 0);
-    applyFilters();
-  });
-
-  // Origin-Aware Menu
-  els.actionsMenuBtn.addEventListener("click", (event) => {
-    event.stopPropagation();
-    toggleMenu();
-  });
-  els.actionsMenu.addEventListener("click", (event) => {
-    const item = event.target.closest(".origin-menu-item");
-    if (!item || item.disabled) return;
-    const action = item.dataset.action;
-    closeMenu();
-    if (action === "focus-input") {
-      els.messageInput.focus();
-    } else if (action === "health") {
-      checkBackendHealth();
-    } else if (action === "copy-questions") {
-      writeToClipboard(buildQuestionsCopyText())
-        .then(() => setHeaderStatus("Copied all questions.", "is-ok"))
-        .catch(() => setHeaderStatus("Could not copy questions.", "is-error"));
-    } else if (action === "copy-brief") {
-      writeToClipboard(els.briefTextarea.value)
-        .then(() => setHeaderStatus("Copied project brief.", "is-ok"))
-        .catch(() => setHeaderStatus("Could not copy project brief.", "is-error"));
-    } else if (action === "copy-checklist") {
-      writeToClipboard(buildChecklistCopyText())
-        .then(() => setHeaderStatus("Copied checklist.", "is-ok"))
-        .catch(() => setHeaderStatus("Could not copy checklist.", "is-error"));
-    }
-  });
 
   // Findings category toggles (Toggle Squash)
   els.filterButtons.forEach((btn) => {
@@ -1399,10 +1132,6 @@
   // Composer events
   els.messageInput.addEventListener("input", () => {
     updateCharCount();
-    if (state.draftSaved && els.messageInput.value.trim()) {
-      saveDraft(els.messageInput.value);
-      els.draftStatus.textContent = "Draft updated";
-    }
     if (!els.inputError.hidden && els.messageInput.value.trim() && els.messageInput.value.length <= MAX_MESSAGE_LENGTH) {
       clearError();
     }
@@ -1416,13 +1145,7 @@
 
   els.analyseBtn.addEventListener("click", handleAnalyse);
 
-  // Hold to clear
-  els.clearBtn.addEventListener("pointerdown", startHoldClear);
-  els.clearBtn.addEventListener("pointerup", resetHoldClear);
-  els.clearBtn.addEventListener("pointerleave", resetHoldClear);
-  els.clearBtn.addEventListener("pointercancel", resetHoldClear);
-  els.clearBtn.addEventListener("keydown", startHoldClear);
-  els.clearBtn.addEventListener("keyup", resetHoldClear);
+  els.clearBtn.addEventListener("click", clearMessage);
 
   els.clearHighlightBtn.addEventListener("click", clearActiveHighlight);
 
@@ -1439,14 +1162,14 @@
   els.briefTextarea.addEventListener("input", () => {
     els.resetBriefBtn.hidden = els.briefTextarea.value === state.generatedBrief;
     els.copyBriefBtn.disabled = !els.briefTextarea.value.trim();
-    syncMenuItemStates();
+    
   });
 
   els.resetBriefBtn.addEventListener("click", () => {
     els.briefTextarea.value = state.generatedBrief;
     els.resetBriefBtn.hidden = true;
     els.copyBriefBtn.disabled = !state.generatedBrief.trim();
-    syncMenuItemStates();
+    
     els.briefTextarea.focus();
   });
 
@@ -1472,21 +1195,8 @@
     });
   });
 
-  document.addEventListener("click", (event) => {
-    if (menuOpen && !els.actionsMenu.contains(event.target) && !els.actionsMenuBtn.contains(event.target)) {
-      closeMenu();
-    }
-  });
-
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      if (menuOpen) {
-        closeMenu();
-        els.actionsMenuBtn.focus();
-      } else if (state.activeFindingId) {
-        clearActiveHighlight();
-      }
-    }
+    if (event.key === "Escape" && state.activeFindingId) clearActiveHighlight();
   });
 
   window.addEventListener("resize", () => {
